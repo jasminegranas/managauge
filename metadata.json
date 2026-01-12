@@ -1,0 +1,7 @@
+{
+  "name": "ManaGauge - Magic The Gathering Deck Analysis",
+  "description": "A high-performance analyzer for Magic: The Gathering Commander decks. Upload photos of your cards to receive a professional power level rating (0-10), competitive edge analysis, and strategic breakdown using Gemini AI.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
