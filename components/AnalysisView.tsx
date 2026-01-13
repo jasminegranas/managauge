@@ -1,13 +1,14 @@
 
 import React from 'react';
-import { DeckAnalysisResult } from '../types';
+import { DeckAnalysisResult, DeckType } from '../types';
 import DeckChat from './DeckChat';
 
 interface AnalysisViewProps {
   result: DeckAnalysisResult;
+  deckType: DeckType;
 }
 
-const AnalysisView: React.FC<AnalysisViewProps> = ({ result }) => {
+const AnalysisView: React.FC<AnalysisViewProps> = ({ result, deckType }) => {
   const getScoreColor = (score: number) => {
     if (score >= 9) return 'text-purple-400';
     if (score >= 7) return 'text-amber-400';
@@ -17,7 +18,7 @@ const AnalysisView: React.FC<AnalysisViewProps> = ({ result }) => {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      {/* Top Hero Section: Score */}
+      {/* Top Hero Section: Score, Strengths, Weaknesses */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1 bg-slate-900/50 rounded-3xl p-8 border border-white/10 flex flex-col items-center justify-center text-center space-y-4">
           <h3 className="text-slate-400 text-sm font-semibold uppercase tracking-widest">Overall Power Level</h3>
@@ -89,6 +90,8 @@ const AnalysisView: React.FC<AnalysisViewProps> = ({ result }) => {
         </div>
       </div>
 
+      <DeckChat identifiedCards={result.identifiedCards} deckType={deckType} />
+
       {/* Analysis Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-slate-900/50 rounded-3xl p-6 border border-white/10 space-y-4">
@@ -150,9 +153,6 @@ const AnalysisView: React.FC<AnalysisViewProps> = ({ result }) => {
           </table>
         </div>
       </div>
-
-      {/* New Deck Coach Chat Section */}
-      <DeckChat identifiedCards={result.identifiedCards} />
     </div>
   );
 };

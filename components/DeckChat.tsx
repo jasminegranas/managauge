@@ -1,35 +1,37 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ChatMessage, CardIdentification } from '../types';
+import { ChatMessage, CardIdentification, DeckType } from '../types';
 import { createDeckCoachChat } from '../geminiService';
 import { Chat, GenerateContentResponse } from '@google/genai';
 
 interface DeckChatProps {
   identifiedCards: CardIdentification[];
+  deckType: DeckType;
 }
 
-const DeckChat: React.FC<DeckChatProps> = ({ identifiedCards }) => {
+const DeckChat: React.FC<DeckChatProps> = ({ identifiedCards, deckType }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const chatRef = useRef<Chat | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    chatRef.current = createDeckCoachChat(identifiedCards);
+    chatRef.current = createDeckCoachChat(identifiedCards, deckType);
     setMessages([
       { 
         role: 'model', 
-        text: "I've analyzed your cards. What can I help you with? Ask me about your mana base, synergy, or what to add next!" 
+        text: `I've analyzed your ${deckType} cards. What can I help you with? Ask me about your mana base, synergy, or what to add next!` 
       }
     ]);
-  }, [identifiedCards]);
+  }, [identifiedCards, deckType]);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isExpanded]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,20 +55,37 @@ const DeckChat: React.FC<DeckChatProps> = ({ identifiedCards }) => {
   };
 
   return (
-    <div className="mt-12 bg-slate-900/50 rounded-3xl border border-white/10 overflow-hidden flex flex-col h-[500px] shadow-2xl">
+    <div className={`bg-slate-900/50 rounded-3xl border border-white/10 overflow-hidden flex flex-col shadow-2xl transition-all duration-300 ease-in-out ${isExpanded ? 'h-[650px]' : 'h-[320px]'}`}>
       <div className="p-4 border-b border-white/10 bg-slate-900/80 backdrop-blur-md flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-black">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a.5.5 0 01-1 0V5a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h3a.5.5 0 010 1H4a2 2 0 01-2-2V5zm12.966 3.91a.5.5 0 01.453.736L13.947 12l1.472 2.354a.5.5 0 11-.848.532L13 12.51l-1.571 2.376a.5.5 0 11-.848-.532L12.053 12l-1.472-2.354a.5.5 0 01.848-.532L13 11.49l1.517-2.29a.5.5 0 01.449-.29z" /></svg>
           </div>
           <div>
-            <h3 className="text-white font-bold text-sm tracking-wide">Commander Coach</h3>
+            <h3 className="text-white font-bold text-sm tracking-wide">{deckType} Coach</h3>
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
               <span className="text-slate-400 text-[10px] uppercase font-bold tracking-widest">Active Insight</span>
             </div>
           </div>
         </div>
+        
+        <button 
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
+        >
+          {isExpanded ? (
+            <>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+              Minimize
+            </>
+          ) : (
+            <>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" /></svg>
+              Expand
+            </>
+          )}
+        </button>
       </div>
 
       <div 
@@ -105,7 +124,7 @@ const DeckChat: React.FC<DeckChatProps> = ({ identifiedCards }) => {
           type="text"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Ask about your deck..."
+          placeholder={`Ask about your ${deckType} deck...`}
           disabled={isLoading}
           className="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-amber-500 transition-colors disabled:opacity-50"
         />

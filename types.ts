@@ -1,4 +1,6 @@
 
+export type DeckType = 'Standard' | 'Commander';
+
 export interface CardIdentification {
   name: string;
   type: string;
